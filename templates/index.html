@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Pulse - Stay Updated</title>
+    <meta name="description" content="Discover, explore, and share the latest Google BigQuery release notes and updates. Filter by category, search updates, and share instantly on X/Twitter.">
+    <!-- Google Fonts: Outfit and Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Background elements for visual richness -->
+    <div class="glowing-bg">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon-wrapper">
+                    <i data-lucide="database" class="logo-icon"></i>
+                    <div class="logo-pulse"></div>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery <span>Release Pulse</span></h1>
+                    <p class="subtitle">Real-time changelog & social amplifier</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="fetch-info" id="fetchInfo">
+                    <span class="pulse-dot"></span>
+                    <span class="fetch-time">Loading...</span>
+                </div>
+                <button id="refreshBtn" class="btn btn-primary" title="Refresh Release Notes">
+                    <i data-lucide="refresh-cw" class="btn-icon spinner"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Counter Section -->
+        <section class="stats-bar">
+            <div class="stat-card" data-filter="all">
+                <div class="stat-icon-wrapper feat-all"><i data-lucide="layers"></i></div>
+                <div class="stat-data">
+                    <span class="stat-num" id="countAll">-</span>
+                    <span class="stat-label">Total Notes</span>
+                </div>
+            </div>
+            <div class="stat-card" data-filter="Feature">
+                <div class="stat-icon-wrapper feat-feature"><i data-lucide="sparkles"></i></div>
+                <div class="stat-data">
+                    <span class="stat-num" id="countFeature">-</span>
+                    <span class="stat-label">Features</span>
+                </div>
+            </div>
+            <div class="stat-card" data-filter="Change">
+                <div class="stat-icon-wrapper feat-change"><i data-lucide="git-pull-request"></i></div>
+                <div class="stat-data">
+                    <span class="stat-num" id="countChange">-</span>
+                    <span class="stat-label">Changes</span>
+                </div>
+            </div>
+            <div class="stat-card" data-filter="Fixed">
+                <div class="stat-icon-wrapper feat-fixed"><i data-lucide="wrench"></i></div>
+                <div class="stat-data">
+                    <span class="stat-num" id="countFixed">-</span>
+                    <span class="stat-label">Fixes</span>
+                </div>
+            </div>
+            <div class="stat-card" data-filter="Deprecated">
+                <div class="stat-icon-wrapper feat-dep"><i data-lucide="alert-triangle"></i></div>
+                <div class="stat-data">
+                    <span class="stat-num" id="countDeprecated">-</span>
+                    <span class="stat-label">Deprecated</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controls (Search, Filters, Sort) -->
+        <section class="controls-panel">
+            <div class="search-wrapper">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" id="searchInput" placeholder="Search across updates (e.g. VECTOR_SEARCH, metadata)..." autocomplete="off">
+                <button id="clearSearchBtn" class="clear-search-btn" style="display: none;">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="filters-wrapper">
+                <div class="category-filters" id="categoryFilters">
+                    <button class="filter-pill active" data-filter="all">All</button>
+                    <button class="filter-pill" data-filter="Feature"><span class="indicator-dot dot-feature"></span>Features</button>
+                    <button class="filter-pill" data-filter="Change"><span class="indicator-dot dot-change"></span>Changes</button>
+                    <button class="filter-pill" data-filter="Fixed"><span class="indicator-dot dot-fixed"></span>Fixes</button>
+                    <button class="filter-pill" data-filter="Deprecated"><span class="indicator-dot dot-deprecated"></span>Deprecated</button>
+                </div>
+                
+                <div class="sort-wrapper">
+                    <i data-lucide="arrow-up-down" class="sort-icon"></i>
+                    <select id="sortSelect" class="sort-select">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Filters Summary -->
+        <div id="filterSummary" class="filter-summary" style="display: none;">
+            <span class="summary-text">Showing <strong id="filteredCount">0</strong> of <strong id="totalCount">0</strong> release updates</span>
+            <button id="resetFiltersBtn" class="btn btn-text">Reset Filters</button>
+        </div>
+
+        <!-- Release Notes Content Area -->
+        <main class="content-grid-wrapper">
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state">
+                <div class="custom-loader">
+                    <div class="loader-circle"></div>
+                    <div class="loader-circle"></div>
+                    <div class="loader-circle"></div>
+                </div>
+                <h3>Parsing Feed Elements</h3>
+                <p>Retrieving recent BigQuery updates from Google Cloud RSS...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" class="error-state" style="display: none;">
+                <div class="error-icon-wrapper">
+                    <i data-lucide="wifi-off" class="error-icon"></i>
+                </div>
+                <h3>Failed to Fetch Release Notes</h3>
+                <p id="errorMessage">There was an issue connecting to the feed service.</p>
+                <button id="retryBtn" class="btn btn-secondary">
+                    <i data-lucide="refresh-cw" class="btn-icon"></i>
+                    <span>Try Again</span>
+                </button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon-wrapper">
+                    <i data-lucide="search-code" class="empty-icon"></i>
+                </div>
+                <h3>No Release Notes Found</h3>
+                <p>Try modifying your search or changing the filter selection.</p>
+                <button id="clearAllFiltersBtn" class="btn btn-secondary">Clear Filters</button>
+            </div>
+
+            <!-- Release Notes Grid -->
+            <div id="releasesGrid" class="releases-grid" style="display: none;">
+                <!-- Cards injected here by JavaScript -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Pulse • Built with Flask &amp; Vanilla Web Technologies</p>
+            <p class="data-source-credit">Data sourced live from <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener noreferrer">Google Cloud RSS Feed</a></p>
+        </footer>
+    </div>
+
+    <!-- Tweet Modal / Composer Overlay -->
+    <div id="tweetModal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title-wrapper">
+                    <div class="tweet-icon-bg">
+                        <svg class="x-logo-svg" viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="currentColor">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                        </svg>
+                    </div>
+                    <h3>Share Release on X</h3>
+                </div>
+                <button id="closeModalBtn" class="close-modal-btn" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="tweet-preview-header">
+                    <span class="preview-tag">Compose Tweet</span>
+                    <span class="original-date" id="tweetOriginalDate">June 29, 2026</span>
+                </div>
+                
+                <div class="tweet-textarea-wrapper">
+                    <textarea id="tweetTextarea" placeholder="What's happening?" rows="6"></textarea>
+                    
+                    <!-- Floating counter inside input container -->
+                    <div class="tweet-metrics">
+                        <div class="char-progress-wrapper">
+                            <svg class="progress-ring" width="36" height="36">
+                                <circle class="progress-ring__circle-bg" stroke="#1e293b" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                <circle id="progressCircle" class="progress-ring__circle" stroke="#3b82f6" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                            </svg>
+                            <span id="charCount" class="char-count">280</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-reference-preview" id="modalCardPreview">
+                    <!-- Dynamic preview of the release note being shared -->
+                    <div class="modal-preview-badge" id="modalBadge">Feature</div>
+                    <div class="modal-preview-text" id="modalText">Loading preview...</div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="copyTweetBtn" class="btn btn-secondary">
+                    <i data-lucide="clipboard" class="btn-icon"></i>
+                    <span>Copy Draft</span>
+                </button>
+                <button id="postTweetBtn" class="btn btn-x-social">
+                    <svg class="x-logo-svg" viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="currentColor" style="margin-right: 8px;">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                    </svg>
+                    <span>Post on X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- App JavaScript -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
